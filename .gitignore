@@ -1,0 +1,38 @@
+out/
+__pycache__/
+*.aux
+*.log
+*.out
+*.tmp
+
+# your own files: config, profile, CV bank, voice samples, jobs (see home.py; JH_HOME moves them)
+private/
+# local working data: the GitHub runner keeps its copy on the jobs-data branch (./jh sync)
+state/
+.jobs-data/
+
+# web UI: dependencies and build output (`npm run build` in web/)
+web/node_modules/
+web/dist/
+web/.astro/
+
+# LaTeX build output
+templates/*.pdf
+templates/*.fls
+templates/*.fdb_latexmk
+templates/*.synctex.gz
+
+# menu bar app build (./build_app.sh): PyInstaller output, Tectonic download, build tools
+/build/
+/dist/
+/.venv-app/
+
+# Kiln's connection of coding agents, for this machine only
+/.mcp.json
+
+# Kiln's plans, notes and session logs: they quote personal details
+/.kiln/
+
+# TODO: these tests use the owner's own CV bank and details; publish them once they use a made-up one
+/test_core.py
+/test_ui.py

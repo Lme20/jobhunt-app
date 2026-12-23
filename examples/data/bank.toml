@@ -1,0 +1,5 @@
+# Your CV content, in your words. The model picks IDs and skill names from this file and
+# orders them; the only CV text it writes is the intro at the top, for each job, from your
+# profile and these entries ([summaries] is the fallback). Getting started fills it from your
+# CV; edit or add entries freely.
+# Strings are '''literal''' so LaTeX backslashes stay as they are.

@@ -1,0 +1,99 @@
+---
+// Three layers: the sky behind, the panel with the page on it, and Puffie floating over both.
+import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
+import Sky from "../components/Sky.astro";
+import Companion from "../islands/Companion.svelte";
+import UpdateNotice from "../islands/UpdateNotice.svelte";
+
+interface Props {
+  title: string;
+  nav?: boolean; // NOTE: false on the download page: no app to show tabs for
+}
+const { title, nav = true } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const here = Astro.url.pathname.replace(/\/?$/, "/");
+const tabs = [
+  { href: base, label: "Jobs", puffie: "Your jobs, best fit first." },
+  { href: `${base}settings/`, label: "Settings", puffie: "Everything you told me lives here. Change it any time." },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <!-- NOTE: page changes swap the panel only, so Puffie and the clouds carry on -->
+    <ClientRouter />
+  </head>
+  <body>
+    <Sky />
+    <div class="panel" data-panel>
+      <header>
+        <a class="wordmark" href={base}>jobhunt</a>
+        {nav && (
+          <nav aria-label="Main">
+            {tabs.map((t) => (
+              <a class="navtab" href={t.href} aria-current={here === t.href ? "page" : undefined} data-puffie={t.puffie}>{t.label}</a>
+            ))}
+          </nav>
+        )}
+      </header>
+      {nav && <UpdateNotice client:only="svelte" />}
+      <main class="scroll">
+        <slot />
+      </main>
+    </div>
+    <Companion client:only="svelte" transition:persist="puffie" />
+  </body>
+</html>
+
+<style>
+  .panel {
+    position: fixed;
+    z-index: 1;
+    top: var(--panel-top);
+    bottom: var(--panel-bottom);
+    /* NOTE: centred, at most --panel-max wide, with at least --gutter of sky each side */
+    left: max(var(--gutter), calc((100vw - var(--panel-max)) / 2));
+    right: max(var(--gutter), calc((100vw - var(--panel-max)) / 2));
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border-radius: var(--r-panel);
+    box-shadow: var(--shadow-panel);
+    padding: 20px 28px 24px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1.5px solid var(--mist);
+  }
+  .wordmark { font-family: var(--font-pixel); font-weight: 600; font-size: 24px; letter-spacing: 0.5px; text-decoration: none; margin-right: 8px; }
+  nav { display: flex; gap: 4px; }
+  .navtab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 14px;
+    border-radius: var(--r-tab);
+    font-size: var(--text);
+    font-weight: 700;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: background-color 0.15s;
+  }
+  .navtab:hover { background: var(--mist); color: var(--ink); }
+  .navtab[aria-current="page"] { background: var(--ink); color: #fff; }
+  /* NOTE: the page scrolls here; a page that fills the height (the board) scrolls its own parts */
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-right: 4px; }
+  @media (max-width: 600px) {
+    .panel { padding: 16px 16px 20px; }
+  }
+</style>

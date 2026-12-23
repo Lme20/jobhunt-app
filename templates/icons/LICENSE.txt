@@ -1,0 +1,3 @@
+Icons: Font Awesome Free 5 (https://fontawesome.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Converted to plain vector paths (no fonts, no text) so they add nothing to the PDF's text layer:
+  pdflatex a one-icon fontawesome5 document, then gs -sDEVICE=pdfwrite -dNoOutputFonts.

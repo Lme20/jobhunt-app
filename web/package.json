@@ -1,0 +1,20 @@
+{
+  "name": "jobhunt-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:ui": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/svelte": "^9.1.6",
+    "@fontsource/nunito": "^5.3.1",
+    "@fontsource/pixelify-sans": "^5.3.1",
+    "astro": "^7.4.14",
+    "nanostores": "^1.5.5",
+    "svelte": "^5.60.2",
+    "typescript": "^6.0.3"
+  }
+}

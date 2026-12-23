@@ -1,0 +1,32 @@
+# Swedish versions of the fixed text in templates/cv.tex and templates/letter.tex, used when
+# the ad is in Swedish. Each `en` must match the template exactly; ./jh test checks that.
+# Your bullets' Swedish text lives next to the English in bank.toml (latex_sv, header_sv, text_sv).
+
+[[cv]]
+en = '''{\textbf{Work Experience}}'''
+sv = '''{\textbf{Arbetslivserfarenhet}}'''
+[[cv]]
+en = '''{\textbf{Education}}'''
+sv = '''{\textbf{Utbildning}}'''
+[[cv]]
+en = '''{\textbf{Projects}}'''
+sv = '''{\textbf{Projekt}}'''
+[[cv]]
+en = '''{\textbf{Skills}}'''
+sv = '''{\textbf{Kompetenser}}'''
+[[cv]]
+en = '''{\textbf{Personal Interests \& Languages}}'''
+sv = '''{\textbf{Intressen \& språk}}'''
+
+[[letter]]
+en = '''{PERSONAL LETTER}'''
+sv = '''{PERSONLIGT BREV}'''
+[[letter]]
+en = '''\textbf{Kind regards,}'''
+sv = '''\textbf{Med vänliga hälsningar,}'''
+[[letter]]
+en = '''\thepage \ of \ 1, Updated'''
+sv = '''\thepage \ av \ 1, uppdaterad'''
+[[cv]]
+en = '''{\textbf{Awards \& Certifications}}'''
+sv = '''{\textbf{Utmärkelser \& certifikat}}'''

@@ -1,0 +1,91 @@
+---
+// The public site's front page: what jobhunt is, and how to get it. Visitors without the app land here
+// (engine.ts sends them); nothing on this page talks to an engine.
+import Base from "../../layouts/Base.astro";
+import Button from "../../components/ui/Button.svelte";
+import Card from "../../components/ui/Card.svelte";
+
+const Releases = "https://github.com/Lme20/jobhunt-app/releases/latest";
+// NOTE: publish_site.sh sets it to the latest release's zip; local builds link the releases page
+const download = import.meta.env.PUBLIC_JH_DOWNLOAD || Releases;
+---
+
+<Base title="jobhunt · find jobs and apply, with Puffie" nav={false}>
+  <div class="get">
+    <section class="hero" data-intro data-puffie="That's me. I live in your menu bar.">
+      <h1>Find jobs that fit you, and apply in your own words.</h1>
+      <p class="lead">
+        jobhunt searches the job boards for your field, ranks what it finds against your CV, and writes a
+        CV and cover letter for the jobs you pick, built from your own lines. It runs on your Mac, so your CV stays on your Mac.
+      </p>
+      <div class="cta">
+        <Button variant="primary" href={download} puffie="One download, no sign-up.">Download for Mac</Button>
+        <span class="small">Mac with Apple silicon (M1 or later), macOS 11 or newer. Free.</span>
+      </div>
+    </section>
+
+    <div class="grid">
+      <Card>
+        <h2>Install it</h2>
+        <ol>
+          <li>Open the downloaded file. You get <b>jobhunt</b>.</li>
+          <li>Drag <b>jobhunt</b> into your <b>Applications</b> folder.</li>
+          <li>Open it. Puffie appears in your menu bar, and jobhunt opens in your browser at Getting started.</li>
+        </ol>
+      </Card>
+
+      <Card>
+        <h2>"jobhunt can't be checked"?</h2>
+        <p>
+          The first version isn't registered with Apple yet, so macOS asks once. Open <b>System Settings</b>, then
+          <b>Privacy &amp; Security</b>, scroll down and press <b>Open Anyway</b> next to jobhunt. After that it opens normally.
+        </p>
+      </Card>
+
+      <Card>
+        <h2>What you need</h2>
+        <ul>
+          <li>Your CV as a PDF, and a cover letter you've sent before, if you have one.</li>
+          <li>A Claude account, to read the ads and write your letters. jobhunt installs what it needs and you sign in once in the browser.</li>
+          <li>No terminal, no GitHub, no API keys.</li>
+        </ul>
+      </Card>
+
+      <Card>
+        <h2>Already have it?</h2>
+        <p>Click Puffie in your menu bar and choose <b>Open jobhunt</b>, or open jobhunt from Applications again.</p>
+      </Card>
+
+      <Card>
+        <h2>Can't see Puffie?</h2>
+        <p>
+          On a MacBook with a notch, a full menu bar hides the newest icons behind it. jobhunt is still running:
+          open it from <b>Applications</b> to get back to it. To bring Puffie back, make room: hold <b>Cmd</b>
+          and drag other icons out of the menu bar, or quit apps you don't need there.
+        </p>
+      </Card>
+
+      <Card>
+        <h2>jobhunt isn't responding?</h2>
+        <p>
+          Press <b>Cmd-Option-Esc</b>, pick jobhunt and click <b>Force Quit</b>. Then open jobhunt again from
+          <b>Applications</b>: it notices the last start went wrong and shows its log file, <b>menubar.log</b>, in
+          Finder. Send that file to whoever gave you jobhunt; it says where it got stuck. Nothing personal is in it.
+        </p>
+      </Card>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .get { overflow-y: auto; display: flex; flex-direction: column; gap: 28px; padding-bottom: 12px; }
+  .hero { display: flex; flex-direction: column; gap: 14px; max-width: 720px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0; }
+  .lead { font-size: var(--text-md); line-height: 1.55; color: var(--ink-soft); margin: 0; }
+  .cta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+  .small { font-size: var(--text-sm); color: var(--ink-soft); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  h2 { font-size: var(--text-md); margin: 0; }
+  ol, ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
+  p { margin: 0; line-height: 1.5; }
+</style>

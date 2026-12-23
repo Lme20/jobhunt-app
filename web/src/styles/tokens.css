@@ -1,0 +1,67 @@
+/* Design tokens: the open-sky look. Colours, shapes, type and motion live here only. */
+:root {
+  /* the sky and the grass, behind everything */
+  --sky-top: #b9def4;
+  --sky-mid: #d6ecf8;
+  --sky-low: #eef7fb;
+  --grass: #7cc995;
+  --grass-dark: #6dbf89;
+
+  /* surfaces */
+  --panel: #ffffff;
+  --soft: #f7fbfd;
+  --field: #f4f9fc;
+  --mist: #eef6fb;
+  --mist-strong: #dcebf4;
+  --blue: #a8d4ee;
+  --blue-strong: #7fb6da;
+
+  /* text */
+  --ink: #1f4a63;
+  --ink-hover: #2b5f7d;
+  --ink-soft: #4d7187;
+
+  /* meaning: mint = good or done, amber = needs you */
+  --good: #dff5ec;
+  --good-ink: #0f5e44;
+  --needs: #fdefd8;
+  --needs-ink: #7a4a06;
+  --needs-mark: #f2a93b;
+  --ok: #e3f1fa;
+  --quiet: #f0f3f5;
+  --quiet-ink: #4d6373;
+
+  /* shape */
+  --r-btn: 10px;
+  --r-tab: 8px;
+  --r-field: 12px;
+  --r-row: 14px;
+  --r-card: 18px;
+  --r-panel: 22px;
+  --r-pill: 999px;
+  --shadow-panel: 0 24px 60px rgba(31, 74, 99, 0.16), 0 2px 0 rgba(31, 74, 99, 0.05);
+  --shadow-bubble: 0 3px 0 rgba(31, 74, 99, 0.18);
+
+  /* type */
+  --font: "Nunito", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --font-pixel: "Pixelify Sans", ui-monospace, monospace;
+  --text-sm: 13px;
+  --text: 14px;
+  --text-md: 15px;
+  --text-lg: 22px;
+
+  /* layout: the panel floats over the sky with room on each side for Puffie */
+  --gutter: 172px;
+  --panel-max: 1400px;
+  --panel-top: 20px;
+  --panel-bottom: 76px;
+
+  /* motion */
+  --spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+  color-scheme: light;
+}
+
+/* NOTE: no room beside the panel; Puffie stands on the grass instead */
+@media (max-width: 900px) {
+  :root { --gutter: 16px; }
+}

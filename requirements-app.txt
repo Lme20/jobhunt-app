@@ -1,0 +1,6 @@
+# Only for building the menu bar app (./build_app.sh). The CLI needs none of these.
+pyinstaller>=6.10
+pystray>=0.19.5  # on macOS this brings pyobjc (menu bar, PyObjCTools.AppHelper)
+Pillow>=10.0     # draws Puffie; PyInstaller also uses it to make the .icns icon
+pypdf>=4.0       # reads uploaded CV and letter PDFs where pdftotext isn't installed
+certifi          # HTTPS certificates: the bundled Python would look in the build Mac's Homebrew folder

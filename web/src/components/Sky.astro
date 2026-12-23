@@ -1,0 +1,60 @@
+---
+// The back layer: an abstract sky with drifting pixel clouds, and grass along the bottom. Drawn once, no script.
+const CLOUD = [".....XXXX.......", "...XXXXXXXX.XX..", "..XXXXXXXXXXXXX.", "XXXXXXXXXXXXXXXX", ".XXXXXXXXXXXXXX."];
+const dots = CLOUD.flatMap((row, y) => [...row].flatMap((ch, x) => (ch === "X" ? [{ x, y, f: y === 4 ? "#e4f2fb" : "#ffffff" }] : [])));
+
+// NOTE: rest is where a cloud sits when motion is off; a negative delay spreads them out
+const clouds = [
+  { top: 70, s: 11, dur: 170, delay: -30, rest: "8vw", op: 0.95 },
+  { top: 190, s: 6, dur: 120, delay: -80, rest: "62vw", op: 0.8 },
+  { top: 300, s: 4, dur: 95, delay: -20, rest: "34vw", op: 0.7 },
+  { top: 40, s: 8, dur: 140, delay: -110, rest: "84vw", op: 0.85 },
+];
+
+// NOTE: a fixed seed, so the grass looks the same on every page
+let seed = 11;
+const rnd = () => ((seed = (seed * 9301 + 49297) % 233280), seed / 233280);
+const grass: { x: number; y: number; h: number; f: string }[] = [];
+for (let x = 0; x < 360; x++) {
+  const h = 1 + Math.floor(rnd() * 3) + (x % 9 === 0 ? 2 : 0);
+  grass.push({ x, y: 12 - h, h, f: rnd() < 0.5 ? "#8fd6a4" : "#9fdeb2" });
+  if (rnd() < 0.18) grass.push({ x, y: 22 + Math.floor(rnd() * 7), h: 1, f: "#5fb07c" });
+  if (x % 29 === 7) grass.push({ x, y: 12 - h - 1, h: 1, f: "#ffffff" }, { x, y: 12 - h, h: 1, f: "#f2a93b" });
+}
+---
+
+<div class="sky" aria-hidden="true" transition:persist="sky">
+  {clouds.map((c) => (
+    <div class="cloud" style={`top: ${c.top}px; opacity: ${c.op}; transform: translateX(${c.rest}); animation-duration: ${c.dur}s; animation-delay: ${c.delay}s`}>
+      <svg width={16 * c.s} height={5 * c.s} viewBox="0 0 16 5" shape-rendering="crispEdges">
+        {dots.map((d) => <rect x={d.x} y={d.y} width="1" height="1" fill={d.f} />)}
+      </svg>
+    </div>
+  ))}
+  <svg class="grass" viewBox="0 0 360 30" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges">
+    <rect x="0" y="12" width="360" height="18" fill="var(--grass)" />
+    <rect x="0" y="21" width="360" height="9" fill="var(--grass-dark)" />
+    {grass.map((g) => <rect x={g.x} y={g.y} width="1" height={g.h} fill={g.f} />)}
+  </svg>
+</div>
+
+<style>
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 45%, var(--sky-low) 100%);
+  }
+  .cloud { position: absolute; left: 0; animation: drift linear infinite; }
+  /* NOTE: 120px = 30 grass pixels at 4x, so the pixels stay square */
+  .grass { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 120px; }
+  @keyframes drift {
+    from { transform: translateX(-30vw); }
+    to { transform: translateX(110vw); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cloud { animation: none; }
+  }
+</style>

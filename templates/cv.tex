@@ -1,0 +1,173 @@
+%-------------------------
+% Resume in Latex
+% Author : Sourabh Bajaj
+% Website: https://github.com/sb2nov/resume
+% License : MIT
+%------------------------
+
+\documentclass[a4paper,11pt]{article}  % A4: the standard in Sweden and Europe
+
+% ATS: real Unicode text in the PDF (å/ä/ö as single letters, bullets and
+% ligatures mapped), so parsers read what you see. Works with pdflatex and
+% with XeTeX engines (tectonic, xelatex).
+\ifdefined\XeTeXversion
+  \usepackage{fontspec}  % Latin Modern OpenType
+  % ATS: XeTeX writes no space characters, only gaps, so a parser that joins text runs
+  % reads "NativeochVercel". Shaping puts real spaces into each run.
+  \XeTeXinterwordspaceshaping=2
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+  % ATS: a real space character at every gap between words, so parsers that join text runs
+  % don't read "NativeandVercel". pdfTeX only; XeTeX gets partial help from shaping above.
+  \pdfinterwordspaceon
+\fi
+
+% ATS: a real space character at a style change (see tailor.ats_spaces); pdfTeX only
+\providecommand{\atsspace}{\ifdefined\pdffakespace\pdffakespace\fi}
+
+% Contact line: icon + underlined link. The icons are vector drawings with no text in them
+% (templates/icons, Font Awesome Free, CC BY 4.0), so an ATS reads only the details themselves.
+\usepackage{graphicx}
+\newcommand{\contacticon}[1]{\raisebox{-0.15em}{\includegraphics[height=0.95em]{%%ICONDIR%%#1.pdf}}\hspace{0.3em}}
+\newcommand{\contactlink}[3]{\mbox{\contacticon{#1}\href{#2}{\color{MidnightBlue}\underline{#3}}}\atsspace\hspace{1.1em}}
+\newcommand{\contactplain}[2]{\mbox{\contacticon{#1}#2}\atsspace\hspace{1.1em}}
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.55in}
+\addtolength{\evensidemargin}{-0.55in}
+\addtolength{\textwidth}{1.1in}
+\addtolength{\topmargin}{-.7in}
+\addtolength{\textheight}{1.3in}
+
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+\vspace{-4pt}\bfseries\scshape\raggedright\Large\color{MidnightBlue}
+}{}{0em}{}[\color{MidnightBlue}\titlerule \vspace{-6pt}]
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[2]{
+  \item\small{
+    \textbf{#1}{: #2 \vspace{-2pt}}
+  }
+}
+% NOTE: a point without a short name (setup's CV form makes the name optional)
+\newcommand{\resumeItemText}[1]{
+  \item\small{#1 \vspace{-2pt}}
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-1pt}\item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textbf{#1}\atsspace & #2 \\  % \atsspace: "Devotion Ventures Gothenburg", not "VenturesGothenburg"
+      \textit{\small#3}\atsspace & \textit{\small #4} \\
+    \end{tabular*}\vspace{-8pt} % -5pt
+}
+
+\newcommand{\resumeSubItem}[2]{\resumeItem{#1}{#2}\vspace{-4pt}}
+
+\renewcommand{\labelitemii}{\textbullet}  % a filled bullet: the one parsers expect
+
+% no label: a dot centred between company and role lines extracts as a stray line of its own
+% project links: full address as text (ATS reads it), in the heading blue so it stands apart
+\newcommand{\projlink}[2]{\href{#1}{\color{MidnightBlue}[#2]}}
+\newcommand{\projlabel}[1]{\atsspace\textbf{\color{MidnightBlue}#1:}\atsspace\ \ignorespaces}  % bold blue, so a skimming reader spots the links
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%-------------------------------------------
+%%%%%%  CV STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{document}
+
+%----------HEADING-----------------
+% NOTE: name and contact lines come from [me] in config.toml (tailor.contact); the sections from
+% data/bank.toml (tailor.bank_sections). An IF/END pair is dropped when its section is empty.
+% ATS: the details are plain text with their full addresses; the icons carry no text.
+\begin{center}
+  {\fontsize{24}{28}\selectfont\textbf{%%NAME%%}}\atsspace \\[5pt]
+  {\small %%CONTACT%%}
+\end{center}
+\vspace{2pt}
+\small
+%%SUMMARY%%
+\normalsize
+\vspace{-5pt}
+%-----------EXPERIENCE-----------------
+%%IF:EXPERIENCE%%
+\section{\textbf{Work Experience}}
+  \resumeSubHeadingListStart
+%%EXPERIENCE%%
+  \resumeSubHeadingListEnd
+%%END:EXPERIENCE%%
+%-----------EDUCATION-----------------
+%%IF:EDUCATION%%
+\section{\textbf{Education}}
+  \resumeSubHeadingListStart
+%%EDUCATION%%
+  \resumeSubHeadingListEnd
+%%END:EDUCATION%%
+
+%-----------PROJECTS-----------------
+%%IF:PROJECTS%%
+\section{\textbf{Projects}}
+  \resumeSubHeadingListStart
+%%PROJECTS%%
+  \resumeSubHeadingListEnd
+%%END:PROJECTS%%
+
+%--------PROGRAMMING SKILLS------------
+%%IF:SKILLS%%
+\section{\textbf{Skills}}
+\begin{itemize}[leftmargin=0.15in, itemsep=0pt, parsep=0pt, topsep=0pt, label={}]
+%%SKILLS%%
+\end{itemize}
+%%END:SKILLS%%
+
+%-----------AWARDS---------------
+%%IF:AWARDS%%
+\section{\textbf{Awards \& Certifications}}
+\begin{itemize}[leftmargin=0.15in, itemsep=0pt, parsep=0pt, topsep=0pt, label={}]
+%%AWARDS%%
+\end{itemize}
+%%END:AWARDS%%
+
+%-------INTERESTS AND LANGS-----------
+%%IF:PERSONAL%%
+\section{\textbf{Personal Interests \& Languages}}
+\begin{itemize}[leftmargin=0.15in, itemsep=0pt, parsep=0pt, topsep=0pt, label={}]
+%%PERSONAL%%
+\end{itemize}
+%%END:PERSONAL%%
+
+%-------------------------------------------
+\end{document}

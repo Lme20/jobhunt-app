@@ -1,0 +1,8 @@
+---
+import Base from "../layouts/Base.astro";
+import JobBoard from "../islands/JobBoard.svelte";
+---
+
+<Base title="jobhunt">
+  <JobBoard client:only="svelte" />
+</Base>

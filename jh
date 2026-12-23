@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""jh: job hunt CLI.
+
+  ./jh fetch [--only NAME]       look for new jobs now and show them ranked (GitHub runs this every 2 days)
+  ./jh sync [N]                  get the jobs GitHub fetched, merged into yours, and rank them
+  ./jh clean [--dry-run]         hide ads that are closed or past their deadline
+  ./jh add URL                   save any job posting by its URL (then use the id it prints)
+  ./jh rank [N]                  rank the newest N jobs by fit (stack coverage, years asked)
+  ./jh rank [N] --prompt         ...plus a prompt for Claude to rate each job 0-10 (free)
+  ./jh rank --reply REPLY.json   save Claude's ratings and show the ranking
+  ./jh rank [N] --ai             rate via Claude Code or the API
+  ./jh show ID                   print one job ad
+  ./jh prompt ID [--url URL]     write a prompt to paste into Claude (free)
+  ./jh render ID REPLY.json      build CV + letter from Claude's reply
+  ./jh apply ID [--url URL]      prompt + render in one go via Claude Code or the API
+  ./jh mail ID                   open the email the ad asks for as a draft in Mail (you send it)
+  ./jh learn ID                  save your edits to its letter/email, so the next drafts follow them
+  ./jh check ID                  re-run letter lint + ATS checks after you edit
+  ./jh applied [ID]              list your applications, or mark ID applied (--status, --undo)
+  ./jh followup ID               open a follow-up email as a draft in Mail (2 weeks after applying)
+  ./jh detect URL                find which job board a careers page uses
+  ./jh serve [--dev]             run the web UI on this machine (the CLI keeps working alongside it)
+  ./jh test                      run the self-tests
+
+ID is a row number from the last `rank` table (or `fetch`), a job id, a posting URL,
+or a .txt file with an ad you copied yourself.
+--render opens pages in a headless browser, for sites that need JavaScript.
+--url is the company's website, read for "what they do" and their stack.
+"""
+import sys
+
+if sys.version_info < (3, 11):
+    sys.exit(f"jh needs Python 3.11+ (you have {sys.version.split()[0]}). Try: pyenv install 3.12")
+
+import argparse
+import signal
+import os
+import subprocess
+import textwrap
+from pathlib import Path
+
+os.chdir(Path(__file__).resolve().parent)
+signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # `./jh rank | head` exits quietly
+sys.path.insert(0, ".")
+
+import fetch
+import home
+import rank
+import sources
+import tailor
+
+
+def remind():
+    import track
+    if line := track.reminder():
+        print("\n" + line)
+
+
+def cmd_fetch(a):
+    import sync
+    new = sync.then_fetch(a.only)
+    if new:
+        print()
+        rank.table(new)
+        print("Older jobs too: ./jh rank 100")
+    remind()
+
+
+def cmd_sync(a):
+    import sync
+    sync.run()
+    rank.table(rank.load_jobs(a.n))
+    remind()
+
+
+def cmd_clean(a):
+    import clean
+    clean.run(a.dry_run)
+
+
+def cmd_rank(a):
+    jobs = rank.load_jobs(a.n)
+    if a.prompt or a.ai:
+        text = rank.batch_prompt(jobs)
+        if a.ai:
+            rank.save_fit(rank.parse_reply(tailor.ask_claude(rank.PROMPT, text)))
+        else:
+            out = home.OUT
+            out.mkdir(parents=True, exist_ok=True)
+            (out / "rank_prompt.md").write_text(text)
+            print(f"1. Paste {out / 'rank_prompt.md'} into Claude ({len(jobs)} jobs).\n"
+                  f"2. Save its JSON reply as {out / 'rank_reply.json'}\n"
+                  f"3. ./jh rank {a.n} --reply {out / 'rank_reply.json'}\n")
+    if a.reply:
+        rank.save_fit(rank.parse_reply(Path(a.reply).read_text()))
+    rank.table(jobs)
+
+
+def cmd_add(a):
+    tailor.add_job(a.url, a.render)
+
+
+def cmd_show(a):
+    j = tailor.load_job(a.id, a.render)
+    print(f"{j['title']} | {j['company']} | {j.get('location', '')}\n{j['url']}\n")
+    print(textwrap.fill(j["text"], 100, replace_whitespace=False))
+
+
+def cmd_prompt(a):
+    job = tailor.load_job(a.id, a.render)
+    system, user = tailor.build_prompt(job, tailor.load_bank(), tailor.company_text(a.url), a.about or "")
+    d = tailor.out_dir(job)
+    (d / "prompt.md").write_text(system + "\n\n---\n\n" + user)
+    print(f"1. Paste {d / 'prompt.md'} into Claude.\n"
+          f"2. Save its JSON reply as {d / 'reply.json'}\n"
+          f"3. ./jh render {a.id} {d / 'reply.json'}")
+
+
+def cmd_render(a):
+    tailor.render(tailor.load_job(a.id, a.render), tailor.parse_answer(Path(a.reply).read_text()), a.force,
+                  humanize=not a.no_humanize)
+
+
+def cmd_apply(a):
+    job = tailor.load_job(a.id, a.render)
+    system, user = tailor.build_prompt(job, tailor.load_bank(), tailor.company_text(a.url),
+                                       a.about or "")
+    if a.force:  # he applies whatever the verdict: a skip must still come with the CV and letter
+        user += ("\n\n# He has decided to apply\nWhatever your verdict, do all five things in full: pick the CV "
+                 "entries and write the cover letter, making the honest best case from what he has.")
+    tailor.render(job, tailor.parse_answer(tailor.ask_claude(system, user)), a.force, humanize=not a.no_humanize)
+
+
+def cmd_mail(a):
+    d = tailor.out_path(tailor.load_job(a.id))
+    if not (d / "email.txt").exists():
+        sys.exit("No email for this job: its ad doesn't ask for one, or it isn't tailored yet.")
+    print((d / "email.txt").read_text())
+    subprocess.run(["open", tailor.mailto(d)], check=False)  # macOS: a draft in Mail; nothing is sent
+    print(f"Draft opened in your mail app. Attach the PDFs from {d}, then send it yourself.")
+
+
+def cmd_learn(a):
+    import learn
+    n = learn.learn(tailor.out_path(tailor.load_job(a.id)))
+    # BUG fixed: relative_to raised when your files aren't under the code folder (JH_HOME, the app)
+    where = learn.FILE.relative_to(Path.cwd()) if learn.FILE.is_relative_to(Path.cwd()) else learn.FILE
+    print(f"Saved {n} of your edits to {where}." if n else
+          "Nothing new: the letter and email match what jobhunt wrote, or these edits are saved already.")
+
+
+def cmd_check(a):
+    d = Path(a.id) if Path(a.id).is_dir() else tailor.out_dir(tailor.load_job(a.id))
+    tailor.build(d)
+
+
+def cmd_applied(a):
+    import track
+    if not a.id:
+        track.backfill()
+        track.table()
+        return
+    if a.undo:
+        track.unmark(tailor.load_job(a.id))
+        print("Not applied any more.")
+        return
+    if a.status:
+        k, entry = track.find(a.id)
+        track.update(k, status=a.status)
+        print(f"{entry['title']}: {a.status}")
+        return
+    j = tailor.load_job(a.id)
+    new = track.key(j) not in rank.load_applied()
+    entry = track.mark(j, a.on)
+    print(f"{'Applied' if new else 'Already applied'} ({entry['on']}): {j['title']} | {j['company']}")
+    print(f"Follow up with {', '.join(entry['contacts'])} after {track.FOLLOW_UP_DAYS} days if you hear nothing."
+          if entry["contacts"] else "The ad gives no email address, so no follow-up reminder.")
+    if new:  # what you changed before sending teaches the next drafts
+        import learn
+        if n := learn.learn(tailor.out_path(j)):
+            print(f"Saved {n} of your edits to your corrections file for the next letters.")
+
+
+def cmd_followup(a):
+    import datetime as dt
+    import track
+    k, entry = track.find(a.id)
+    if a.to:
+        entry = track.update(k, contacts=[a.to] + [c for c in entry.get("contacts", []) if c != a.to])
+    if not entry.get("contacts"):
+        sys.exit("No email address for this application. Add one with: ./jh followup ID --to ADDRESS")
+    subject, body = track.followup_text(entry, tailor.me().get("name", ""))
+    print(f"To: {entry['contacts'][0]}\nSubject: {subject}\n\n{body}\n")
+    subprocess.run(["open", track.mailto(entry, tailor.me().get("name", ""))], check=False)
+    track.update(k, followed_up=dt.date.today().isoformat())
+    print("Draft opened in your mail app: edit it and send it yourself. Marked as followed up.")
+
+
+CLAUDE_INSTALLER = "https://claude.ai/install.sh"  # Claude Code's own installer: ~/.local/bin, no sudo
+
+
+def cmd_install_claude(a):
+    """For Getting started's button: people who never open a terminal can still get Claude Code."""
+    if path := tailor.find_claude():
+        print(f"Claude Code is already installed: {path}")
+        return
+    if os.name == "nt":  # TODO: Windows has its own installer (install.ps1)
+        sys.exit("Installing Claude Code from jobhunt works on macOS and Linux for now.")
+    print(f"Running Claude Code's installer from {CLAUDE_INSTALLER}")
+    # NOTE: the official installer, piped to bash as its docs say; output goes to the activity log
+    r = subprocess.run(["/bin/bash", "-c", f"curl -fsSL {CLAUDE_INSTALLER} | bash"], stdin=subprocess.DEVNULL)
+    if r.returncode or not tailor.find_claude():
+        sys.exit("The installer didn't finish. The lines above say why; try again later.")
+    print(f"Installed: {tailor.find_claude()}")
+
+
+def cmd_ui(a):
+    try:
+        import ui
+    except ImportError as e:
+        sys.exit(f"{e}. Install with: pip install textual 'textual-image[textual]'")
+    ui.JobsApp().run()
+
+
+def cmd_serve(a):
+    import serve
+    serve.run(open_browser=not a.no_open, dev=a.dev)
+
+
+def cmd_detect(a):
+    found, other = sources.detect(a.url)
+    for kind, slug in found:
+        print(f"\n[[board]]\nname = '{slug}'\nkind = '{kind}'\nslug = '{slug}'")
+    if found:
+        print("\nPaste the right stanza into config.toml (fix the name).")
+    if other:
+        print(f"Uses {', '.join(other)}: no public feed. Its ads usually reach Platsbanken (JobTech) anyway.")
+    if not found and not other:
+        print("No known job board found on that page. Try the page that lists the open jobs.")
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="jh", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True, metavar="command")
+    p = sub.add_parser("fetch", help="look for new jobs now")
+    p.add_argument("--only", help="run only sources whose name contains this (to test one)")
+    p.set_defaults(fn=cmd_fetch)
+    p = sub.add_parser("sync", help="get the GitHub runner's new jobs (no git pull needed)")
+    p.add_argument("n", nargs="?", type=int, default=50)
+    p.set_defaults(fn=cmd_sync)
+    p = sub.add_parser("clean", help="hide ads that are closed or past their deadline")
+    p.add_argument("--dry-run", action="store_true", help="only list them")
+    p.set_defaults(fn=cmd_clean)
+    p = sub.add_parser("add", help="save a job posting by URL")
+    p.add_argument("url")
+    p.add_argument("--render", action="store_true", help="use a headless browser (JavaScript sites)")
+    p.set_defaults(fn=cmd_add)
+    p = sub.add_parser("rank", help="rank saved jobs by fit")
+    p.add_argument("n", nargs="?", type=int, default=20)
+    p.add_argument("--prompt", action="store_true", help="write a prompt for Claude to rate each job")
+    p.add_argument("--reply", help="Claude's JSON ratings to save")
+    p.add_argument("--ai", action="store_true", help="rate via the API")
+    p.set_defaults(fn=cmd_rank)
+    p = sub.add_parser("show", help="print one job ad")
+    p.add_argument("id")
+    p.add_argument("--render", action="store_true")
+    p.set_defaults(fn=cmd_show)
+    for name, fn, hlp in (("prompt", cmd_prompt, "write a prompt to paste into Claude"),
+                          ("apply", cmd_apply, "verdict, CV and letter via the API")):
+        p = sub.add_parser(name, help=hlp)
+        p.add_argument("id")
+        p.add_argument("--url", help="company website to read")
+        p.add_argument("--force", action="store_true", help="build files even if the verdict is skip")
+        p.add_argument("--render", action="store_true", help="use a headless browser (JavaScript sites)")
+        p.add_argument("--no-humanize", action="store_true", help="skip the second pass on the letter")
+        p.add_argument("--about", help="for a short note: the example to build it around")
+        p.set_defaults(fn=fn)
+    p = sub.add_parser("render", help="build CV + letter from Claude's JSON reply")
+    p.add_argument("id")
+    p.add_argument("reply")
+    p.add_argument("--force", action="store_true")
+    p.add_argument("--render", action="store_true")
+    p.add_argument("--no-humanize", action="store_true", help="skip the second pass on the letter")
+    p.set_defaults(fn=cmd_render)
+    p = sub.add_parser("mail", help="open the application email as a draft in Mail")
+    p.add_argument("id")
+    p.set_defaults(fn=cmd_mail)
+    p = sub.add_parser("learn", help="save your edits to a letter/email so the next drafts follow them")
+    p.add_argument("id")
+    p.set_defaults(fn=cmd_learn)
+    p = sub.add_parser("check", help="lint + ATS checks for a job's output")
+    p.add_argument("id", help="job id, ad file, or output folder")
+    p.set_defaults(fn=cmd_check)
+    p = sub.add_parser("applied", help="your applications: list them, or mark one applied")
+    p.add_argument("id", nargs="?", help="job to mark applied (omit to list)")
+    p.add_argument("--status", choices=["applied", "interview", "offer", "rejected", "withdrawn"])
+    p.add_argument("--on", help="date you applied, YYYY-MM-DD (default today)")
+    p.add_argument("--undo", action="store_true", help="unmark it")
+    p.set_defaults(fn=cmd_applied)
+    p = sub.add_parser("followup", help="open a follow-up email for an application as a draft")
+    p.add_argument("id")
+    p.add_argument("--to", help="email address to use (saved for this application)")
+    p.set_defaults(fn=cmd_followup)
+    p = sub.add_parser("detect", help="which job board does a careers page use")
+    p.add_argument("url")
+    p.set_defaults(fn=cmd_detect)
+    sub.add_parser("ui", help="browse, fetch, rate and tailor in a terminal UI").set_defaults(fn=cmd_ui)
+    sub.add_parser("install-claude", help="install Claude Code with its official installer").set_defaults(
+        fn=cmd_install_claude)
+    p = sub.add_parser("serve", help="run the web UI on this machine")
+    p.add_argument("--no-open", action="store_true", help="don't open the browser")
+    p.add_argument("--dev", action="store_true", help="for `npm run dev` in web/: allow its origin, open it")
+    p.set_defaults(fn=cmd_serve)
+    sub.add_parser("test", help="run self-tests").set_defaults(
+        fn=lambda a: sys.exit(subprocess.call([sys.executable, "test_core.py"])))
+    a = ap.parse_args()
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()

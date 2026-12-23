@@ -1,0 +1,146 @@
+%-------------------------
+% Entry-level Cover-letter Template in LaTeX
+% Made to go with "Entry-level Resume in laTeX" - here
+% Version - v1.0
+% Last Edits - October 5, 2021
+% Author : Jayesh Sanwal
+% Reach out to me on LinkedIn(/in/jsanwal), with any suggestions, ideas, issues, etc.
+%------------------------
+
+
+%%%%%%% --------------------------------------------------------------------------------------
+%%%%%%%  STARTING HERE, DO NOT TOUCH ANYTHING 
+%%%%%%% --------------------------------------------------------------------------------------
+
+%%%% Define Document type
+\documentclass[11pt,a4paper]{article}
+
+
+%%%% Include Packages
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+ \usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{multicol}
+\usepackage{hyperref}
+\usepackage{csquotes}
+\usepackage{tabularx}
+\hypersetup{colorlinks=true,urlcolor=black}
+\usepackage[11pt]{moresize}
+\usepackage{setspace}
+\usepackage[inline]{enumitem}
+\usepackage{ragged2e}
+\usepackage{anyfontsize}
+\usepackage{enumitem}
+
+%%%% Set Margins
+\usepackage[a4paper, margin=1cm]{geometry}
+
+%%%% Set Fonts
+% ATS: pdflatex (TinyTeX) is the one that writes a real text layer: real space characters and
+% plain "-" hyphens. Source Sans comes from TeX Live's sourcesans package there (its
+% sourcesanspro.sty alias is what we load, so older TeX Live installs work too).
+\ifdefined\XeTeXversion
+  \usepackage{fontspec}  % fallback for tectonic: same font from templates/fonts (SIL OFL)
+  \setmainfont[
+  Path=%%FONTDIR%%,
+  BoldFont=SourceSansPro-Semibold.otf,
+  ItalicFont=SourceSansPro-It.otf
+  ]{SourceSansPro-Regular.otf}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[default,semibold]{sourcesanspro}
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+  \pdfinterwordspaceon
+\fi
+
+%%%% Set Page Style
+\pagestyle{fancy}
+\fancyhf{} 
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+%%%% Set URL Style
+\urlstyle{same}
+
+%%%% Set Indentation
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+%%%% Set Secondary Color, Page Number Color, Footer Text
+\definecolor{UI_blue}{RGB}{32, 64, 151}
+\definecolor{HF_color}{RGB}{179, 179, 179}
+\rfoot{{\color{HF_color} \thepage \ of \ 1, Updated \today}}
+
+%%%% Set Heading Format
+\titleformat{\section}{
+\color{UI_blue} \scshape \raggedright \large 
+}{}{0em}{}[\vspace{-0.7cm} \hrulefill \vspace{-0.2cm}]
+%%%%%%% --------------------------------------------------------------------------------------
+%%%%%%% --------------------------------------------------------------------------------------
+%%%%%%%  END OF "DO NOT TOUCH" REGION
+%%%%%%% --------------------------------------------------------------------------------------
+%%%%%%% --------------------------------------------------------------------------------------
+
+
+
+
+% Contact line: icon + underlined link. The icons are vector drawings with no text in them
+% (templates/icons, Font Awesome Free, CC BY 4.0), so an ATS reads only the details themselves.
+\usepackage{graphicx}
+\providecommand{\atsspace}{\ifdefined\pdffakespace\pdffakespace\fi}  % real space for ATS, see cv.tex
+\newcommand{\contacticon}[1]{\raisebox{-0.15em}{\includegraphics[height=0.95em]{%%ICONDIR%%#1.pdf}}\hspace{0.3em}}
+\newcommand{\contactlink}[3]{\mbox{\contacticon{#1}\href{#2}{\color{UI_blue}\underline{#3}}}\atsspace\hspace{1.1em}}
+\newcommand{\contactplain}[2]{\mbox{\contacticon{#1}#2}\atsspace\hspace{1.1em}}
+
+\begin{document}
+%%%%%%% --------------------------------------------------------------------------------------
+%%%%%%%  HEADER
+%%%%%%% --------------------------------------------------------------------------------------
+\begin{center}
+    % NOTE: name and contact from [me] in config.toml (tailor.contact).
+    % Same header as the CV: name, contact line with icons (no text in them), then the role.
+    {\Huge %%NAME%%}\atsspace \\[6pt]
+    {\small %%CONTACT%%} \\[6pt]
+    {\color{UI_blue} \Large{%%ROLE%%}}
+    
+\vspace{-0.15cm} 
+{\color{UI_blue} \hrulefill}
+\end{center}
+
+\justify
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8.5pt}
+%\vspace{0.2cm}
+\begin{center}
+    {\color{UI_blue} \Large{PERSONAL LETTER}}
+\end{center}
+
+
+%%%%%%% --------------------------------------------------------------------------------------
+%%%%%%%  First 2 Lines
+%%%%%%% --------------------------------------------------------------------------------------
+
+\textbf{\today} \par \vspace{-0.1cm}
+
+%%SALUTATION%%
+
+% BODY START (edit freely between these markers; ./jh check reads this)
+%%BODY%%
+% BODY END
+
+%%%%%%% --------------------------------------------------------------------------------------
+%%%%%%%  SIGNATURE
+%%%%%%% --------------------------------------------------------------------------------------
+\vspace{0.5cm} 
+\textbf{Kind regards,} \\ \textbf{%%NAME%%} \\ 
+
+\end{document}

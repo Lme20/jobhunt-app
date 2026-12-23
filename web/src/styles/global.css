@@ -1,0 +1,57 @@
+/* Page basics and form controls. Everything else is a component in src/components/ui. */
+@import "@fontsource/nunito/400.css";
+@import "@fontsource/nunito/600.css";
+@import "@fontsource/nunito/700.css";
+@import "@fontsource/nunito/800.css";
+@import "@fontsource/pixelify-sans/600.css";
+@import "./tokens.css";
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  overflow: hidden; /* NOTE: the panel scrolls, the sky never does */
+  color: var(--ink);
+  font: var(--text-md) / 1.55 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { margin: 0; line-height: 1.25; font-weight: 800; }
+p { margin: 0; }
+a { color: var(--ink); }
+a:hover { color: var(--ink-hover); }
+code { font-size: 0.9em; background: var(--mist); padding: 1px 6px; border-radius: 6px; }
+
+:focus-visible { outline: 2px solid var(--blue-strong); outline-offset: 2px; }
+
+button { font: inherit; color: inherit; }
+
+input, textarea, select {
+  font: inherit;
+  font-size: var(--text);
+  color: var(--ink);
+  background: var(--field);
+  border: 1.5px solid var(--mist-strong);
+  border-radius: var(--r-field);
+  padding: 10px 12px;
+  width: 100%;
+  min-height: 44px;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--blue-strong); background: var(--panel); }
+input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; min-height: 0; accent-color: var(--ink); flex: none; margin: 0; }
+textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+/* Small grey text under a control or a heading */
+.small { font-size: var(--text-sm); color: var(--ink-soft); }
+
+/* A scroll area with a scrollbar you can see, on Mac too */
+.scroll { overflow-y: auto; }
+.scroll::-webkit-scrollbar { width: 10px; }
+.scroll::-webkit-scrollbar-track { background: var(--mist); border-radius: 8px; }
+.scroll::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 8px; border: 2px solid var(--mist); }
+.scroll::-webkit-scrollbar-thumb:hover { background: var(--blue-strong); }
+@supports (-moz-appearance: none) {
+  .scroll { scrollbar-width: thin; scrollbar-color: var(--blue) var(--mist); }
+}

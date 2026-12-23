@@ -1,0 +1,69 @@
+# Fields of work for Getting started: which job boards to read for each.
+#
+# platsbanken = the field's name in Arbetsförmedlingen's taxonomy (occupation-field). onboard.py looks
+#   up its id when you pick the field, so Platsbanken returns every ad in that field near you.
+# titles = the job titles offered as ticks, each with the Swedish title Platsbanken ads use;
+#   ticking one looks for both. People can type others.
+# remote = boards jobhunt has a reader for (sources.py) that suit the field, used when
+#   "Remote jobs too" is ticked. Keys and values as in [sources] in config.toml.
+# NOTE: only Platsbanken covers every field today. Add a board here once sources.py can read it.
+
+[it]
+name = "IT and tech"
+platsbanken = "Data/IT"
+titles = { "Software developer" = "utvecklare", "Support technician" = "supporttekniker", "System administrator" = "systemadministratör", "Data analyst" = "dataanalytiker", "Software tester" = "testare" }
+remote = { remotive = "software-dev", jobicy = "europe", weworkremotely = true }
+
+[hosp]
+name = "Hotels and restaurants"
+platsbanken = "Hotell, restaurang, storhushåll"
+titles = { "Chef" = "kock", "Waiter" = "servitör", "Hotel receptionist" = "receptionist", "Barista" = "barista", "Kitchen assistant" = "köksbiträde" }
+remote = {}
+
+[care]
+name = "Health and care"
+platsbanken = "Hälso- och sjukvård"
+titles = { "Assistant nurse" = "undersköterska", "Personal assistant" = "personlig assistent", "Nurse" = "sjuksköterska", "Care worker" = "vårdbiträde", "Dental assistant" = "tandsköterska" }
+remote = {}
+
+[build]
+name = "Building and trades"
+platsbanken = "Bygg och anläggning"
+titles = { "Electrician" = "elektriker", "Carpenter" = "snickare", "Plumber" = "rörmokare", "Painter" = "målare", "Construction worker" = "byggarbetare" }
+remote = {}
+
+[shop]
+name = "Shops and sales"
+platsbanken = "Försäljning, inköp, marknadsföring"
+titles = { "Shop assistant" = "butikssäljare", "Store manager" = "butikschef", "Sales representative" = "säljare", "Cashier" = "kassapersonal", "Customer service" = "kundtjänst" }
+remote = { remotive = "sales-business" }
+
+[office]
+name = "Office and admin"
+platsbanken = "Administration, ekonomi, juridik"
+titles = { "Office administrator" = "administratör", "Accountant" = "redovisningsekonom", "Receptionist" = "receptionist", "Payroll officer" = "löneadministratör", "Legal assistant" = "juristassistent" }
+remote = { remotive = "finance" }
+
+[school]
+name = "Schools and teaching"
+platsbanken = "Pedagogik"
+titles = { "Teacher" = "lärare", "Preschool teacher" = "förskollärare", "Teaching assistant" = "elevassistent", "After-school leader" = "fritidsledare", "Childcare worker" = "barnskötare" }
+remote = {}
+
+[move]
+name = "Transport and warehouse"
+platsbanken = "Transport, distribution, lager"
+titles = { "Truck driver" = "lastbilschaufför", "Warehouse worker" = "lagerarbetare", "Bus driver" = "bussförare", "Delivery driver" = "budbilsförare", "Forklift operator" = "truckförare" }
+remote = {}
+
+[make]
+name = "Factories and industry"
+platsbanken = "Industriell tillverkning"
+titles = { "Machine operator" = "maskinoperatör", "Assembler" = "montör", "Welder" = "svetsare", "Quality inspector" = "kvalitetskontrollant", "Production worker" = "produktionsmedarbetare" }
+remote = {}
+
+[media]
+name = "Design and media"
+platsbanken = "Kultur, media, design"
+titles = { "Graphic designer" = "grafisk formgivare", "Photographer" = "fotograf", "Copywriter" = "copywriter", "Video editor" = "videoredigerare", "Social media manager" = "social media manager" }
+remote = { remotive = "design" }
