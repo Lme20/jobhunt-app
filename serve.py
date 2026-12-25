@@ -18,11 +18,12 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import onboard
+import schedule as when
 from home import OUT, STATE
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web" / "dist"  # `npm run build` in web/
-VERSION = "0.5"
+VERSION = "0.6"
 PORT = int(os.environ.get("JH_PORT", "8737"))
 DEV_ORIGIN = "http://localhost:4321"  # `npm run dev` in web/
 # NOTE: the public site (lme20.github.io/jobhunt-app/); an origin has no path. It still needs the key.
@@ -330,7 +331,10 @@ def tailor_job(_q, body, id):
 # ---------- setup (onboard.py) ----------
 
 def setup_save(_q, body, step):
-    return onboard.save(step, body)
+    s = onboard.save(step, body)
+    if step == "schedule":
+        background()
+    return s
 
 
 def setup_voice(_q, body):
@@ -350,24 +354,58 @@ def lookup(fn):
     return call
 
 
-def schedule():
-    """Fetch on start and every N hours, from [schedule] in config.toml."""
-    import fetch
+def note(problem):
+    """One line in state/engine.log."""
     try:
-        s = fetch.load_config().get("schedule", {})
-    except Exception:
-        return
-    if s.get("fetch_on_start"):
-        TASKS.submit("fetch", ["fetch"])
-    if (hours := float(s.get("every_hours") or 0)) > 0:
-        def later():
-            t = threading.Timer(hours * 3600, tick)
-            t.daemon = True  # NOTE: or Ctrl+C waits for the next fetch
-            t.start()
-        def tick():
-            TASKS.submit("fetch", ["fetch"])  # TODO: skip when a fetch is already queued
-            later()
-        later()
+        with open(STATE / "engine.log", "a") as f:
+            f.write(f"{dt.datetime.now().isoformat(timespec='seconds')} {problem}\n")
+    except OSError as e:
+        print(f"{problem} (and engine.log can't be written: {e})", file=sys.stderr)
+
+
+def background():
+    """Install or remove the background job to match the settings. Never in the way: a problem only gets logged."""
+    if problem := when.apply(jh_command(["fetch", "--scheduled"])):
+        note(problem)
+
+
+def setup_finish(_q, _body):
+    s = onboard.finish()
+    background()
+    return s
+
+
+def schedule():
+    """Fetch on start if you chose that, and whenever one is due while jobhunt is open."""
+    import time
+
+    def last():
+        return when.LAST.stat().st_mtime if when.LAST.exists() else 0
+
+    def loop():
+        tried, seen, problem = 0.0, last(), None
+        while True:
+            try:
+                if last() != seen:  # NOTE: also the background job's fetches: reload the board
+                    seen = last()
+                    EVENTS.publish(type="changed", kind="fetch")
+                # NOTE: at most one try an hour, so being offline doesn't start a fetch every minute
+                if time.time() - tried >= 3600 and when.due():
+                    tried = time.time()
+                    TASKS.submit("fetch", ["fetch", "--scheduled"])
+                problem = None
+            except Exception as e:  # NOTE: e.g. a config.toml being edited; look again next time
+                if problem != (problem := f"schedule: {type(e).__name__}: {e}"):  # NOTE: logged once, not every minute
+                    note(problem)
+            time.sleep(60)
+
+    try:
+        if when.settings().get("fetch_on_start"):
+            TASKS.submit("fetch", ["fetch"])
+    except (OSError, ValueError) as e:
+        note(f"fetch on start: {type(e).__name__}: {e}")
+    # NOTE: a thread for both, so launchctl never delays the start
+    threading.Thread(target=lambda: (background(), loop()), daemon=True).start()
 
 
 ID = r"(?P<id>[^/\-][^/]*)"  # NOTE: no leading "-", so an id can't pass as a ./jh flag
@@ -385,7 +423,7 @@ ROUTES = [
     ("POST", rf"/api/jobs/{ID}/applied", toggle_applied),
     ("GET", r"/api/setup", lambda _q, _b: onboard.state()),
     ("POST", r"/api/setup/voice", setup_voice),
-    ("POST", r"/api/setup/finish", lambda _q, _b: onboard.finish()),
+    ("POST", r"/api/setup/finish", setup_finish),
     # NOTE: before the catch-all below, which would take "import" for a section
     ("POST", r"/api/setup/import", lambda _q, b: onboard.import_pdf(str(b.get("kind", "")), b.get("data"))),
     ("GET", r"/api/claude/status", lambda _q, _b: onboard.claude_status(fresh=True)),

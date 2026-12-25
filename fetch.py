@@ -1,11 +1,13 @@
 """Fetch jobs from every source in config.toml, filter, drop seen ones, write out/latest.md."""
 import datetime as dt
 import json
+import os
 import re
 import tomllib
 from pathlib import Path
 
 import crawl
+import schedule
 import sources as S
 
 from home import CONFIG, OUT, STATE
@@ -90,7 +92,19 @@ def load_config():
 
 
 def run(only=None):
-    """only: run just the sources whose name contains this text (for testing one source)."""
+    """only: run just the sources whose name contains this text (for testing one source).
+    schedule.Busy when another fetch is running."""
+    with schedule.lock():
+        return _run(only)
+
+
+def answered(counts):
+    """Sources that really replied. Without its key a source returns nothing, even offline."""
+    keys = {"jooble": ["JOOBLE_KEY"], "adzuna": ["ADZUNA_APP_ID", "ADZUNA_APP_KEY"]}
+    return [n for n in counts if all(os.environ.get(k) for k in keys.get(n, []))]
+
+
+def _run(only):
     cfg = load_config()
     STATE.mkdir(exist_ok=True)
     OUT.mkdir(exist_ok=True)
@@ -99,7 +113,7 @@ def run(only=None):
     now = dt.datetime.now(dt.timezone.utc)
     # Look back further than the 2-day cadence; seen.json removes the overlap,
     # so a failed or delayed run doesn't leave a gap.
-    since = now - dt.timedelta(days=4)
+    since = now - dt.timedelta(days=4)  # TODO: since the last fetch, when that's longer ago (a holiday)
 
     keep, found, errors, counts = make_filter(cfg["filters"]), {}, [], {}
     dup = set()  # (title, company): the same ad listed on several boards
@@ -132,6 +146,9 @@ def run(only=None):
         for j in new:
             f.write(json.dumps(j, ensure_ascii=False) + "\n")
     seen_file.write_text(json.dumps(seen, indent=0, sort_keys=True))
+
+    if not only and (answered(counts) or not errors):  # NOTE: offline: not recorded, so the schedule tries again
+        schedule.record()
 
     latest = OUT / "latest.md"
     latest.unlink(missing_ok=True)

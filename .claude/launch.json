@@ -4,7 +4,7 @@
     {
       "name": "web-demo",
       "runtimeExecutable": "bash",
-      "runtimeArgs": ["-c", "cd web && PATH=\"$HOME/.nvm/versions/node/v24.14.0/bin:$PATH\" npx astro preview --port 4400"],
+      "runtimeArgs": ["-c", ". \"$HOME/.nvm/nvm.sh\" && cd web && npx astro preview --port 4400"],
       "port": 4400
     }
   ]

@@ -41,7 +41,7 @@ export const STEP_INTRO: Record<StepId, string> = {
   where: "Where you'd like to work.",
   voice: "A bit of your own writing, so letters sound like you. You can skip this.",
   sources: "Where jobhunt looks. Every board here has jobs in all fields.",
-  schedule: "When jobhunt looks for new jobs by itself.",
+  schedule: "When jobhunt looks for new jobs by itself. Every 2 days, unless you change it.",
 };
 
 // NOTE: Getting started's headings and lines, as worded in the approved mockup

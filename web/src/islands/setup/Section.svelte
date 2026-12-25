@@ -30,12 +30,14 @@
 {:else if id === "schedule"}
   {@const w = draft.schedule!}
   <Check bind:checked={w.fetch_on_start} puffie="Each time jobhunt starts, I'll check the boards first.">Look for new jobs when jobhunt starts</Check>
-  <Field label="And while it's running, look" puffie="I look by myself in the background, then tell you what's new.">
+  <Field label="Look by itself" puffie="I look by myself in the background, even when jobhunt is closed.">
     <select bind:value={w.every_hours}>
-      <option value={0}>no more often</option>
+      <option value={0}>only when I ask</option>
       <option value={6}>every 6 hours</option>
       <option value={12}>every 12 hours</option>
       <option value={24}>once a day</option>
+      <option value={48}>every 2 days</option>
     </select>
   </Field>
+  <p class="small">This works while your Mac is on and you're logged in, even when jobhunt is closed. After sleep, it catches up.</p>
 {/if}

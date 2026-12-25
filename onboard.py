@@ -12,6 +12,7 @@ import tomllib
 import urllib.parse
 from pathlib import Path
 
+import schedule
 from home import CONFIG, DATA, SHARED
 PROFILE = DATA / "profile.md"
 ANSWERS = DATA / "setup.json"
@@ -361,6 +362,8 @@ def state():
     a, c = answers(), checks()
     if "background" not in a and (name := _config().get("me", {}).get("name")):
         a["background"] = {"name": name}  # NOTE: prefill for people who set up by hand
+    if "schedule" not in a:
+        a["schedule"] = dict(schedule.settings())  # NOTE: show what's really in use
     return {"steps": [{"id": s, **c[s]} for s in STEPS], "welcome": WELCOME, "welcomed": welcomed(c),
             "start": [{"id": s, **c[s]} for s in WELCOME], "fields": field_list(),
             "answers": a, "app": app_status(),

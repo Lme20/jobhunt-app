@@ -84,7 +84,7 @@ const SETUP: SetupState = {
     want: { titles: ["Electrician", "elektriker", "installationselektriker"], avoid: ["engineer"], level: "experienced" },
     where: { places: ["Göteborg", "Mölndal", "Kungälv"], municipality_codes: ["1480", "1481", "1482"] },
     sources: { jobtech: true, arbeitnow: true, himalayas: true },
-    schedule: { fetch_on_start: true, every_hours: 12 },
+    schedule: { fetch_on_start: true, every_hours: 48 },
     done_at: "2026-12-01T09:00:00",
   },
 };

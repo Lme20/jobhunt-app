@@ -66,6 +66,18 @@ Copy an id from the `rank` table into `show`, then `prompt`. You never need to o
 `./jh --help` lists the rest (`fetch`, `add`, `show`, `apply`, `detect`, `test`).
 Sites that need JavaScript: add `--render` (needs `pip install playwright && python -m playwright install chromium`).
 
+## Automatic fetching
+
+jobhunt looks for new jobs by itself every 2 days, on your own computer. Change how often, or choose *only
+when I ask*, under Settings > When to look.
+
+On macOS this works while jobhunt is closed too: it installs a LaunchAgent (`~/Library/LaunchAgents/io.github.lme20.jobhunt.*.plist`)
+that checks at login and every hour whether a fetch is due, and catches up after sleep. It starts after you
+finish Getting started. Its output is in `state/fetch.log`.
+Before you delete jobhunt, choose *only when I ask*, which removes it.
+
+Keys you set in your shell (below) aren't passed on to it, so Jooble and Adzuna are skipped in those fetches.
+
 ## Terminal UI
 
 ```
