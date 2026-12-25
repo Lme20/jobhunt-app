@@ -12,7 +12,7 @@ Finds new jobs, then builds an ATS-safe CV and cover letter for the ones you pic
 
    | | Run | Needs |
    |---|---|---|
-   | **Web UI** | `cd web && nvm use && npm install && npm run build && cd ..`, then `./jh serve` | Node 22.23.4+ (`web/.nvmrc`) |
+   | **Web UI** | `cd web && npm install && npm run build && cd ..`, then `./jh serve` | the latest [Node](https://nodejs.org) LTS |
    | **Terminal UI** | `./jh ui` | `pip install textual 'textual-image[textual]'` |
    | **CLI** | `./jh fetch`, then `./jh rank` | nothing |
 
@@ -94,7 +94,7 @@ to a server: the engine listens on 127.0.0.1 only, and the CLI and the terminal 
 alongside it (the web UI runs the same `./jh` commands).
 
 ```
-cd web && npm install && npm run build && cd ..   # once, and after UI changes (Node 22.23.4+; `nvm use` reads web/.nvmrc)
+cd web && npm install && npm run build && cd ..   # once, and after UI changes (needs the latest Node LTS)
 ./jh serve                                          # opens http://127.0.0.1:8737 with this computer's key
 ```
 
@@ -138,7 +138,7 @@ the same engine as `./jh serve` with its web UI, bundled by PyInstaller (`menuba
 
 ### Build it
 
-On a Mac with Python 3.11+ and Node 22.23.4+ (`nvm use` in `web/`):
+On a Mac with Python 3.11+ and the latest Node LTS:
 
 ```
 ./build_app.sh

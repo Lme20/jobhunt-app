@@ -3,7 +3,7 @@
 # Builds web/ for Pages into build/site and force-pushes only that to the gh-pages branch of Lme20/jobhunt-app.
 # Visitors without the app see the download page (web/src/pages/get), never the demo.
 # Run it after the app's release is up, so the Download button works: ./publish_site.sh
-# NOTE: needs Node 22.23.4+ (`nvm use` in web/) and gh signed in as the repo's owner.
+# NOTE: needs the latest Node LTS and gh signed in as the repo's owner.
 set -euo pipefail
 cd "$(dirname "$0")"
 
