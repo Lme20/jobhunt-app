@@ -171,8 +171,11 @@ def lever_eu(slug, name):
 
 def ashby(slug, name):
     data = get(f"https://api.ashbyhq.com/posting-api/job-board/{slug}")
-    return [job("ashby", j["id"], j.get("title"), name,
-                ("Remote " if j.get("isRemote") else "") + (j.get("location") or ""),
+
+    def places(j):  # NOTE: a job can be open in several cities; the location filter needs them all
+        locs = [j.get("location"), *(s.get("location") for s in j.get("secondaryLocations") or [])]
+        return ("Remote " if j.get("isRemote") else "") + ", ".join(loc for loc in locs if loc)
+    return [job("ashby", j["id"], j.get("title"), name, places(j),
                 j.get("jobUrl"), j.get("publishedAt"), j.get("descriptionPlain"))
             for j in data.get("jobs", []) if j.get("isListed", True)]
 
